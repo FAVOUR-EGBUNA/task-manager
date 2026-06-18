@@ -1,22 +1,23 @@
-import { Router, Request, Response } from "express";
+import { Router, Response } from "express";
 import Task from "../models/Task";
+import auth, { AuthRequest } from "../middleware/auth";
 
 const router = Router();
 
-// GET all tasks
-router.get("/", async (req: Request, res: Response) => {
+// GET all tasks for logged-in user
+router.get("/", auth, async (req: AuthRequest, res: Response) => {
   try {
-    const tasks = await Task.find();
+    const tasks = await Task.find({ userId: req.userId });
     res.status(200).json(tasks);
   } catch (err: any) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// POST create a task
-router.post("/", async (req: Request, res: Response) => {
+// POST create a task for logged-in user
+router.post("/", auth, async (req: AuthRequest, res: Response) => {
   try {
-    const task = new Task(req.body);
+    const task = new Task({ ...req.body, userId: req.userId });
     const saved = await task.save();
     res.status(201).json(saved);
   } catch (err: any) {
@@ -24,13 +25,14 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
-// PUT update a task
-router.put("/:id", async (req: Request, res: Response) => {
+// PUT update a task (only if it belongs to the logged-in user)
+router.put("/:id", auth, async (req: AuthRequest, res: Response) => {
   try {
-    const updated = await Task.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const updated = await Task.findOneAndUpdate(
+      { _id: req.params.id, userId: req.userId },
+      req.body,
+      { new: true, runValidators: true },
+    );
     if (!updated) return res.status(404).json({ message: "Task not found" });
     res.status(200).json(updated);
   } catch (err: any) {
@@ -38,10 +40,13 @@ router.put("/:id", async (req: Request, res: Response) => {
   }
 });
 
-// DELETE a task
-router.delete("/:id", async (req: Request, res: Response) => {
+// DELETE a task (only if it belongs to the logged-in user)
+router.delete("/:id", auth, async (req: AuthRequest, res: Response) => {
   try {
-    const deleted = await Task.findByIdAndDelete(req.params.id);
+    const deleted = await Task.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.userId,
+    });
     if (!deleted) return res.status(404).json({ message: "Task not found" });
     res.status(200).json({ message: "Task deleted" });
   } catch (err: any) {

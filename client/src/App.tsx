@@ -1,13 +1,19 @@
-import { useState, useEffect } from 'react';
-import type { Task } from './types/task';
-import { getTasks, createTask, deleteTask, updateTask } from './api/task';
-import TaskForm from './components/TaskForm';
-import TaskCard from './components/TaskCard';
+import { useState, useEffect } from "react";
+import { Routes, Route } from "react-router-dom";
+import type { Task } from "./types/task";
+import { getTasks, createTask, deleteTask, updateTask } from "./api/task";
+import TaskForm from "./components/TaskForm";
+import TaskCard from "./components/TaskCard";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
 
-function App() {
+function TaskManager() {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [categoryFilter, setCategoryFilter] = useState<string>('All');
-  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [statusFilter, setStatusFilter] = useState<string>("All");
 
   useEffect(() => {
     fetchTasks();
@@ -18,7 +24,7 @@ function App() {
     setTasks(data);
   };
 
-  const handleCreate = async (task: Omit<Task, '_id'>) => {
+  const handleCreate = async (task: Omit<Task, "_id">) => {
     const newTask = await createTask(task);
     setTasks([...tasks, newTask]);
   };
@@ -39,24 +45,19 @@ function App() {
   };
 
   const filteredTasks = tasks.filter((task) => {
-    const categoryMatch = categoryFilter === 'All' || task.category === categoryFilter;
+    const categoryMatch =
+      categoryFilter === "All" || task.category === categoryFilter;
     const statusMatch =
-      statusFilter === 'All' ||
-      (statusFilter === 'Completed' && task.completed) ||
-      (statusFilter === 'Pending' && !task.completed);
+      statusFilter === "All" ||
+      (statusFilter === "Completed" && task.completed) ||
+      (statusFilter === "Pending" && !task.completed);
     return categoryMatch && statusMatch;
   });
 
   return (
     <div className="min-h-screen bg-zinc-950 py-10 px-4">
+      <Navbar />
       <div className="max-w-2xl mx-auto">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">
-            Task <span className="text-lime-400">Manager</span>
-          </h1>
-          <p className="text-zinc-400 mt-2 text-sm">Stay organised. Get things done.</p>
-        </div>
-
         <TaskForm onTaskCreated={handleCreate} />
 
         <div className="flex gap-4 mb-6">
@@ -84,7 +85,9 @@ function App() {
 
         <div className="flex flex-col gap-4">
           {filteredTasks.length === 0 ? (
-            <p className="text-center text-zinc-500 mt-10 text-lg">No tasks found.</p>
+            <p className="text-center text-zinc-500 mt-10 text-lg">
+              No tasks found.
+            </p>
           ) : (
             filteredTasks.map((task) => (
               <TaskCard
@@ -99,6 +102,31 @@ function App() {
         </div>
       </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <TaskManager />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
   );
 }
 
