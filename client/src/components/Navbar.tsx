@@ -17,6 +17,12 @@ const Navbar = () => {
       </Link>
       <div className="flex items-center gap-4">
         <Link
+          to="/trash"
+          className="text-sm text-zinc-400 hover:text-lime-400 transition"
+        >
+          🗑️ Trash
+        </Link>
+        <Link
           to="/profile"
           className="text-sm text-zinc-300 hover:text-lime-400 transition"
         >

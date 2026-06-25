@@ -5,4 +5,5 @@ export interface Task {
   dueDate: string;
   category: "Work" | "Personal" | "Urgent";
   completed: boolean;
+  deleted: boolean;
 }

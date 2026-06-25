@@ -30,7 +30,14 @@ const TaskForm = ({ onTaskCreated }: Props) => {
       return;
     }
 
-    onTaskCreated({ title, description, dueDate, category, completed: false });
+    onTaskCreated({
+      title,
+      description,
+      dueDate,
+      category,
+      completed: false,
+      deleted: false,
+    });
     setTitle("");
     setDescription("");
     setDueDate("");

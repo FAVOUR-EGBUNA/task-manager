@@ -6,6 +6,7 @@ export interface ITask extends Document {
   dueDate: Date;
   category: "Work" | "Personal" | "Urgent";
   completed: boolean;
+  deleted: boolean;
   userId: mongoose.Types.ObjectId;
 }
 
@@ -32,6 +33,12 @@ const taskSchema = new Schema<ITask>(
       type: Boolean,
       default: false,
     },
+
+    deleted: {
+      type: Boolean,
+      default: false,
+    },
+
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",

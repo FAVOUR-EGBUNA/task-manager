@@ -31,3 +31,25 @@ export const updateTask = async (
 export const deleteTask = async (id: string): Promise<void> => {
   await axios.delete(`${BASE_URL}/${id}`, { headers: getAuthHeaders() });
 };
+
+export const getTrashedTasks = async (): Promise<Task[]> => {
+  const res = await axios.get(`${BASE_URL}/trash`, {
+    headers: getAuthHeaders(),
+  });
+  return res.data;
+};
+
+export const restoreTask = async (id: string): Promise<Task> => {
+  const res = await axios.put(
+    `${BASE_URL}/${id}/restore`,
+    {},
+    { headers: getAuthHeaders() },
+  );
+  return res.data;
+};
+
+export const permanentDeleteTask = async (id: string): Promise<void> => {
+  await axios.delete(`${BASE_URL}/${id}/permanent`, {
+    headers: getAuthHeaders(),
+  });
+};
