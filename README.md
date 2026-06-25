@@ -1,6 +1,6 @@
 # Personal Task Manager
 
-A full-stack MERN application for managing personal tasks with categories, secured with JWT authentication.
+A full-stack MERN application for managing personal tasks with categories, JWT authentication, and soft delete functionality.
 
 ## Tech Stack
 
@@ -12,8 +12,10 @@ A full-stack MERN application for managing personal tasks with categories, secur
 ## Features
 
 ### Task Management
-
 - Create, read, update and delete tasks
+- Soft delete — deleted tasks are moved to trash, not permanently removed
+- Restore deleted tasks from trash
+- Permanently delete tasks from trash
 - Edit existing task details (title, description, due date, category)
 - Filter tasks by category (Work, Personal, Urgent)
 - Filter tasks by status (Completed, Pending)
@@ -21,7 +23,6 @@ A full-stack MERN application for managing personal tasks with categories, secur
 - Mark tasks as complete/incomplete
 
 ### Authentication & Users
-
 - User registration and login with JWT
 - Passwords hashed with bcrypt
 - Protected routes — only logged-in users can access the app
@@ -30,23 +31,24 @@ A full-stack MERN application for managing personal tasks with categories, secur
 - Show/hide password toggle on all auth forms
 - Persistent login session (JWT stored in localStorage)
 
-## Project Structure
+## Git Branching
+- Feature developed on dedicated branch `feature/soft-delete`
+- Merged into `main` after feature completion and testing
 
+## Project Structure
 task-manager/
 
-├── client/ # React frontend
+├── client/   # React frontend
 
-└── server/ # Express backend
+└── server/   # Express backend
 
 ## Setup Instructions
 
 ### Prerequisites
-
 - Node.js installed
 - MongoDB Atlas account
 
 ### Backend Setup
-
 ```bash
 cd server
 npm install
@@ -60,13 +62,11 @@ MONGO_URI=your_mongodb_atlas_connection_string
 JWT_SECRET=your_jwt_secret_key
 
 Then run:
-
 ```bash
 npm run dev
 ```
 
 ### Frontend Setup
-
 ```bash
 cd client
 npm install
@@ -78,21 +78,21 @@ Open your browser at `http://localhost:5173`
 ## API Routes
 
 ### Auth
-
 - `POST /auth/register` — register a new user
 - `POST /auth/login` — log in and receive a JWT
 
 ### User
-
 - `GET /user/me` — get logged-in user's profile (protected)
 - `PUT /user/me` — update name/password (protected)
 
 ### Tasks (all protected, scoped to logged-in user)
-
-- `GET /tasks` — get all tasks for the logged-in user
+- `GET /tasks` — get all active tasks
+- `GET /tasks/trash` — get trashed tasks
 - `POST /tasks` — create a task
 - `PUT /tasks/:id` — update a task
-- `DELETE /tasks/:id` — delete a task
+- `PUT /tasks/:id/restore` — restore a trashed task
+- `DELETE /tasks/:id` — soft delete a task (move to trash)
+- `DELETE /tasks/:id/permanent` — permanently delete a task
 
 ## Known Issues
 
